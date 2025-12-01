@@ -14,15 +14,6 @@
 - [x] M-Pesa router structure created
 - [x] Frontend STK push mutation integrated
 
-## Current Work
-- [x] Add smooth hover animations to all buy buttons
-- [x] Test all button functionality thoroughly
-- [x] Ensure no console errors
-- [x] Verify dialogs open correctly on button click
-
-## Bugs / Issues
-- [x] Fix: All buy buttons not working - dialogs not opening
-
 ## In Progress / Pending
 - [x] Add "Other Services" tab with airtime trading
 - [x] Implement buy airtime at 7% discount feature
