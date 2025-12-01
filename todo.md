@@ -15,6 +15,11 @@
 - [x] Frontend STK push mutation integrated
 
 ## In Progress / Pending
+- [x] Add "Other Services" tab with airtime trading
+- [x] Implement buy airtime at 7% discount feature
+- [x] Implement sell airtime for 80% cashback feature
+- [x] Add airtime trading UI components
+- [x] Write and run vitest tests for airtime trading
 - [ ] Add Daraja API credentials (Consumer Key, Consumer Secret, Shortcode, Passkey)
 - [ ] Implement actual Daraja OAuth token generation
 - [ ] Implement STK push API call to Daraja

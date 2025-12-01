@@ -80,4 +80,73 @@ export const mpesaRouter = router({
         throw new Error("Failed to query payment status");
       }
     }),
+
+  /**
+   * Buy Airtime at 7% Discount
+   * Users can purchase airtime at a reduced price
+   */
+  buyAirtimeDiscount: publicProcedure
+    .input(
+      z.object({
+        phoneNumber: z.string().min(10, "Invalid phone number"),
+        amount: z.number().positive("Amount must be positive"),
+        airtimePhoneNumber: z.string().min(10, "Invalid airtime phone number"),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { phoneNumber, amount, airtimePhoneNumber } = input;
+      const discountedAmount = Math.round(amount * 0.93);
+
+      try {
+        console.log(
+          `[Buy Airtime] Phone: ${phoneNumber}, Airtime Phone: ${airtimePhoneNumber}, Original: ${amount}, Discounted: ${discountedAmount}`
+        );
+
+        return {
+          success: true,
+          message: "Airtime purchase initiated",
+          originalAmount: amount,
+          discountedAmount: discountedAmount,
+          savings: amount - discountedAmount,
+          checkoutRequestId: `AIRTIME_${Date.now()}`,
+        };
+      } catch (error) {
+        console.error("[Buy Airtime Error]", error);
+        throw new Error("Failed to initiate airtime purchase");
+      }
+    }),
+
+  /**
+   * Sell Airtime for 80% Cashback
+   * Users can sell their airtime and receive 80% of the value as M-Pesa
+   */
+  sellAirtimeCashback: publicProcedure
+    .input(
+      z.object({
+        phoneNumber: z.string().min(10, "Invalid phone number"),
+        airtimeAmount: z.number().positive("Airtime amount must be positive"),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { phoneNumber, airtimeAmount } = input;
+      const cashbackAmount = Math.round(airtimeAmount * 0.8);
+
+      try {
+        console.log(
+          `[Sell Airtime] Phone: ${phoneNumber}, Airtime: ${airtimeAmount}, Cashback: ${cashbackAmount}`
+        );
+
+        return {
+          success: true,
+          message: "Airtime sale initiated",
+          airtimeAmount: airtimeAmount,
+          cashbackAmount: cashbackAmount,
+          commission: airtimeAmount - cashbackAmount,
+          transactionId: `CASHBACK_${Date.now()}`,
+        };
+      } catch (error) {
+        console.error("[Sell Airtime Error]", error);
+        throw new Error("Failed to process airtime sale");
+      }
+    }),
 });

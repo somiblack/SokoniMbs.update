@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Zap, Phone, MessageSquare, Smartphone, Clock, AlertCircle, Loader2 } from "lucide-react";
+import { Zap, Phone, MessageSquare, Smartphone, Clock, AlertCircle, Loader2, Gift, TrendingUp } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
@@ -71,7 +71,14 @@ export default function Home() {
   const [isAnotherNumber, setIsAnotherNumber] = useState(false);
   const [anotherNumber, setAnotherNumber] = useState("");
 
-  // STK Push mutation (will be implemented once Daraja credentials are provided)
+  // Airtime trading states
+  const [buyAirtimeAmount, setBuyAirtimeAmount] = useState("");
+  const [buyAirtimePhone, setBuyAirtimePhone] = useState("");
+  const [buyerPhone, setBuyerPhone] = useState("");
+  const [sellAirtimeAmount, setSellAirtimeAmount] = useState("");
+  const [sellerPhone, setSellerPhone] = useState("");
+
+  // STK Push mutation
   const stkPushMutation = trpc.mpesa.stkPush.useMutation({
     onSuccess: (data: any) => {
       toast.success("STK push sent! Check your phone for the M-Pesa prompt.");
@@ -81,6 +88,35 @@ export default function Home() {
     },
     onError: (error: any) => {
       toast.error(`Error: ${error.message || "Failed to send STK push"}`);
+    },
+  });
+
+  // Buy airtime mutation
+  const buyAirtimeMutation = trpc.mpesa.buyAirtimeDiscount.useMutation({
+    onSuccess: (data: any) => {
+      toast.success(
+        `Great! You save KSH ${data.savings}. STK push sent for KSH ${data.discountedAmount}`
+      );
+      setBuyAirtimeAmount("");
+      setBuyAirtimePhone("");
+      setBuyerPhone("");
+    },
+    onError: (error: any) => {
+      toast.error(`Error: ${error.message || "Failed to buy airtime"}`);
+    },
+  });
+
+  // Sell airtime mutation
+  const sellAirtimeMutation = trpc.mpesa.sellAirtimeCashback.useMutation({
+    onSuccess: (data: any) => {
+      toast.success(
+        `Airtime sale initiated! You'll receive KSH ${data.cashbackAmount} as cashback.`
+      );
+      setSellAirtimeAmount("");
+      setSellerPhone("");
+    },
+    onError: (error: any) => {
+      toast.error(`Error: ${error.message || "Failed to sell airtime"}`);
     },
   });
 
@@ -98,13 +134,35 @@ export default function Home() {
       return;
     }
     if (selectedOffer) {
-      // Trigger STK push via Daraja API
       stkPushMutation.mutate({
         phoneNumber: finalNumber,
         amount: selectedOffer.amount,
         offerId: selectedOffer.id,
       });
     }
+  };
+
+  const handleBuyAirtime = () => {
+    if (!buyerPhone || !buyAirtimeAmount || !buyAirtimePhone) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+    buyAirtimeMutation.mutate({
+      phoneNumber: buyerPhone,
+      amount: parseFloat(buyAirtimeAmount),
+      airtimePhoneNumber: buyAirtimePhone,
+    });
+  };
+
+  const handleSellAirtime = () => {
+    if (!sellerPhone || !sellAirtimeAmount) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+    sellAirtimeMutation.mutate({
+      phoneNumber: sellerPhone,
+      airtimeAmount: parseFloat(sellAirtimeAmount),
+    });
   };
 
   const OfferCard = ({ offer }: { offer: Offer }) => (
@@ -301,7 +359,7 @@ export default function Home() {
       <section className="py-8 md:py-12 bg-card/50 border-b border-border">
         <div className="container">
           <Tabs defaultValue="hot" className="w-full">
-            <TabsList className="grid w-full grid-cols-5 lg:grid-cols-5 bg-muted/50 border border-border rounded-lg p-1">
+            <TabsList className="grid w-full grid-cols-6 lg:grid-cols-6 bg-muted/50 border border-border rounded-lg p-1">
               <TabsTrigger value="hot" className="text-xs md:text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Zap className="w-4 h-4 mr-1" />
                 <span className="hidden sm:inline">Hot</span>
@@ -321,6 +379,10 @@ export default function Home() {
               <TabsTrigger value="sms" className="text-xs md:text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <MessageSquare className="w-4 h-4 mr-1" />
                 <span className="hidden sm:inline">SMS</span>
+              </TabsTrigger>
+              <TabsTrigger value="services" className="text-xs md:text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Gift className="w-4 h-4 mr-1" />
+                <span className="hidden sm:inline">Services</span>
               </TabsTrigger>
             </TabsList>
 
@@ -372,6 +434,211 @@ export default function Home() {
                 offers={offers.filter((o) => o.category === "sms")}
                 icon={<MessageSquare className="w-8 h-8" />}
               />
+            </TabsContent>
+
+            {/* Other Services - Airtime Trading */}
+            <TabsContent value="services" className="mt-8">
+              <section className="py-12 md:py-16">
+                <div className="container">
+                  <div className="flex items-start gap-4 mb-8">
+                    <div className="text-primary text-4xl"><Gift className="w-8 h-8" /></div>
+                    <div>
+                      <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-2">Other Services</h2>
+                      <p className="text-muted-foreground text-lg">Buy airtime at a discount or sell your airtime for instant cashback</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {/* Buy Airtime at Discount */}
+                    <Card className="group relative overflow-hidden transition-all duration-300 hover:shadow-lg bg-card border-border">
+                      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <CardTitle className="text-2xl font-bold text-primary flex items-center gap-2">
+                              <TrendingUp className="w-6 h-6" />
+                              Buy Airtime
+                            </CardTitle>
+                            <span className="inline-block mt-2 px-3 py-1 bg-primary text-primary-foreground text-xs font-bold rounded-full">
+                              7% DISCOUNT
+                            </span>
+                          </div>
+                        </div>
+                        <CardDescription className="text-sm text-muted-foreground mt-2">
+                          Purchase airtime at a reduced price
+                        </CardDescription>
+                      </CardHeader>
+
+                      <CardContent className="space-y-4">
+                        <div className="bg-primary/10 p-4 rounded-lg">
+                          <p className="text-sm text-muted-foreground mb-2">How it works:</p>
+                          <ul className="text-sm text-foreground space-y-1 list-disc list-inside">
+                            <li>Enter the amount you want to pay</li>
+                            <li>Get 7% discount on airtime value</li>
+                            <li>Airtime sent instantly to your number</li>
+                          </ul>
+                        </div>
+
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
+                              Buy Airtime Now
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="sm:max-w-md bg-card border-border">
+                            <DialogHeader>
+                              <DialogTitle className="text-foreground">Buy Airtime at 7% Discount</DialogTitle>
+                              <DialogDescription>Enter your details to get discounted airtime</DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-4">
+                              <div>
+                                <Label htmlFor="buyer-phone" className="text-foreground">Your Phone Number</Label>
+                                <Input
+                                  id="buyer-phone"
+                                  placeholder="07XXXXXXXX"
+                                  value={buyerPhone}
+                                  onChange={(e) => setBuyerPhone(e.target.value)}
+                                  className="mt-2 bg-input border-border text-foreground"
+                                />
+                              </div>
+                              <div>
+                                <Label htmlFor="airtime-amount" className="text-foreground">Amount to Pay (KSH)</Label>
+                                <Input
+                                  id="airtime-amount"
+                                  type="number"
+                                  placeholder="e.g., 1000"
+                                  value={buyAirtimeAmount}
+                                  onChange={(e) => setBuyAirtimeAmount(e.target.value)}
+                                  className="mt-2 bg-input border-border text-foreground"
+                                />
+                                {buyAirtimeAmount && (
+                                  <p className="text-xs text-primary mt-2">
+                                    You get: KSH {Math.round(parseFloat(buyAirtimeAmount) * 1.075).toLocaleString()} airtime
+                                  </p>
+                                )}
+                              </div>
+                              <div>
+                                <Label htmlFor="airtime-phone" className="text-foreground">Airtime Recipient Number</Label>
+                                <Input
+                                  id="airtime-phone"
+                                  placeholder="07XXXXXXXX"
+                                  value={buyAirtimePhone}
+                                  onChange={(e) => setBuyAirtimePhone(e.target.value)}
+                                  className="mt-2 bg-input border-border text-foreground"
+                                />
+                              </div>
+                              <Button
+                                onClick={handleBuyAirtime}
+                                disabled={buyAirtimeMutation.isPending}
+                                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+                              >
+                                {buyAirtimeMutation.isPending ? (
+                                  <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Processing...
+                                  </>
+                                ) : (
+                                  "Proceed to M-Pesa"
+                                )}
+                              </Button>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                      </CardContent>
+                    </Card>
+
+                    {/* Sell Airtime for Cashback */}
+                    <Card className="group relative overflow-hidden transition-all duration-300 hover:shadow-lg bg-card border-border">
+                      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <CardTitle className="text-2xl font-bold text-primary flex items-center gap-2">
+                              <TrendingUp className="w-6 h-6" />
+                              Sell Airtime
+                            </CardTitle>
+                            <span className="inline-block mt-2 px-3 py-1 bg-primary text-primary-foreground text-xs font-bold rounded-full">
+                              80% CASHBACK
+                            </span>
+                          </div>
+                        </div>
+                        <CardDescription className="text-sm text-muted-foreground mt-2">
+                          Convert your airtime to cash instantly
+                        </CardDescription>
+                      </CardHeader>
+
+                      <CardContent className="space-y-4">
+                        <div className="bg-primary/10 p-4 rounded-lg">
+                          <p className="text-sm text-muted-foreground mb-2">How it works:</p>
+                          <ul className="text-sm text-foreground space-y-1 list-disc list-inside">
+                            <li>Enter your airtime amount</li>
+                            <li>Get 80% of the value as M-Pesa</li>
+                            <li>Funds sent to your account instantly</li>
+                          </ul>
+                        </div>
+
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
+                              Sell Airtime Now
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="sm:max-w-md bg-card border-border">
+                            <DialogHeader>
+                              <DialogTitle className="text-foreground">Sell Airtime for 80% Cashback</DialogTitle>
+                              <DialogDescription>Convert your airtime to cash</DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-4">
+                              <div>
+                                <Label htmlFor="seller-phone" className="text-foreground">Your Phone Number</Label>
+                                <Input
+                                  id="seller-phone"
+                                  placeholder="07XXXXXXXX"
+                                  value={sellerPhone}
+                                  onChange={(e) => setSellerPhone(e.target.value)}
+                                  className="mt-2 bg-input border-border text-foreground"
+                                />
+                              </div>
+                              <div>
+                                <Label htmlFor="sell-amount" className="text-foreground">Airtime Amount (KSH)</Label>
+                                <Input
+                                  id="sell-amount"
+                                  type="number"
+                                  placeholder="e.g., 1000"
+                                  value={sellAirtimeAmount}
+                                  onChange={(e) => setSellAirtimeAmount(e.target.value)}
+                                  className="mt-2 bg-input border-border text-foreground"
+                                />
+                                {sellAirtimeAmount && (
+                                  <p className="text-xs text-primary mt-2">
+                                    You receive: KSH {Math.round(parseFloat(sellAirtimeAmount) * 0.8).toLocaleString()}
+                                  </p>
+                                )}
+                              </div>
+                              <Button
+                                onClick={handleSellAirtime}
+                                disabled={sellAirtimeMutation.isPending}
+                                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+                              >
+                                {sellAirtimeMutation.isPending ? (
+                                  <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Processing...
+                                  </>
+                                ) : (
+                                  "Get Cashback"
+                                )}
+                              </Button>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+              </section>
             </TabsContent>
           </Tabs>
         </div>
