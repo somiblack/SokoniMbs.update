@@ -186,7 +186,7 @@ export default function Home() {
             <div className="flex gap-4">
               <Button
                 size="lg"
-                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95"
                 onClick={() => document.getElementById("offers")?.scrollIntoView({ behavior: "smooth" })}
               >
                 <Gift className="mr-2 h-5 w-5" />
@@ -195,7 +195,7 @@ export default function Home() {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-primary text-primary hover:bg-primary/10 font-semibold"
+                className="border-primary text-primary hover:bg-primary/10 font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95"
                 onClick={() => document.getElementById("how-to")?.scrollIntoView({ behavior: "smooth" })}
               >
                 <TrendingUp className="mr-2 h-5 w-5" />
@@ -331,12 +331,12 @@ export default function Home() {
                           <p className="text-2xl font-bold text-primary">KSH {offer.discountedPrice}</p>
                           <p className="text-xs text-green-600 font-semibold">Save KSH {offer.amount - offer.discountedPrice}</p>
                         </div>
-                        <Button
-                          onClick={() => handleAirtimeBuyClick(offer)}
-                          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
-                        >
-                          Buy Airtime Now
-                        </Button>
+                    <Button
+                      onClick={() => handleAirtimeBuyClick(offer)}
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95"
+                    >
+                      Buy Airtime Now
+                    </Button>
                       </CardContent>
                     </Card>
                   ))}
@@ -358,7 +358,7 @@ export default function Home() {
                     </div>
                     <Button
                       onClick={handleSellClick}
-                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95"
                     >
                       Sell Airtime
                     </Button>
@@ -490,7 +490,7 @@ export default function Home() {
             <Button
               onClick={handlePurchase}
               disabled={stkPushMutation.isPending || !phoneNumber}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95 disabled:hover:scale-100 disabled:hover:shadow-none"
             >
               {stkPushMutation.isPending ? (
                 <>
@@ -532,7 +532,7 @@ export default function Home() {
             <Button
               onClick={handleAirtimePurchase}
               disabled={buyAirtimeMutation.isPending || !phoneNumber}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95 disabled:hover:scale-100 disabled:hover:shadow-none"
             >
               {buyAirtimeMutation.isPending ? (
                 <>
@@ -588,7 +588,7 @@ export default function Home() {
             <Button
               onClick={handleSellAirtime}
               disabled={sellAirtimeMutation.isPending || !phoneNumber || !sellAmount}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95 disabled:hover:scale-100 disabled:hover:shadow-none"
             >
               {sellAirtimeMutation.isPending ? (
                 <>
@@ -654,14 +654,14 @@ function OfferCard({ offer, onBuy }: { offer: Offer; onBuy: (offer: Offer, forAn
         <div className="flex gap-2 pt-2">
           <Button
             onClick={() => onBuy(offer, false)}
-            className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all duration-200"
+            className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95"
           >
             Buy
           </Button>
           <Button
             onClick={() => onBuy(offer, true)}
             variant="outline"
-            className="flex-1 border-primary text-primary hover:bg-primary/10 font-semibold transition-all duration-200"
+            className="flex-1 border-primary text-primary hover:bg-primary/10 font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95"
           >
             For Another
           </Button>
