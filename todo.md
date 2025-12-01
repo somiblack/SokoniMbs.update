@@ -20,10 +20,11 @@
 - [x] Implement sell airtime for 80% cashback feature
 - [x] Add airtime trading UI components
 - [x] Write and run vitest tests for airtime trading
-- [ ] Add Daraja API credentials (Consumer Key, Consumer Secret, Shortcode, Passkey)
-- [ ] Implement actual Daraja OAuth token generation
-- [ ] Implement STK push API call to Daraja
-- [ ] Implement payment status query functionality
+- [x] Add Daraja API credentials (Consumer Key, Consumer Secret, Shortcode, Passkey)
+- [x] Implement actual Daraja OAuth token generation
+- [x] Implement STK push API call to Daraja
+- [x] Implement payment status query functionality
+- [x] Test Daraja API integration with vitest
 - [ ] Add transaction logging to database
 - [ ] Add payment callback webhook handling
 - [ ] Test STK push flow end-to-end

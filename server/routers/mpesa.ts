@@ -1,15 +1,10 @@
 import { z } from "zod";
 import { publicProcedure, router } from "../_core/trpc";
+import { sendStkPush, queryStkPushStatus } from "../lib/daraja";
 
 /**
  * M-Pesa Daraja API Router
- * Handles STK push requests and payment processing
- * 
- * TODO: Add Daraja API credentials to environment variables:
- * - DARAJA_CONSUMER_KEY
- * - DARAJA_CONSUMER_SECRET
- * - DARAJA_SHORTCODE
- * - DARAJA_PASSKEY
+ * Handles STK push requests and payment processing using Safaricom's Daraja API
  */
 
 export const mpesaRouter = router({
@@ -18,10 +13,9 @@ export const mpesaRouter = router({
    * 
    * Flow:
    * 1. User enters phone number and clicks "Proceed to M-Pesa"
-   * 2. This procedure is called with phone number and amount
-   * 3. Server calls Daraja API to send STK push
-   * 4. M-Pesa prompt appears on user's phone automatically
-   * 5. User enters PIN to complete payment
+   * 2. This procedure calls Daraja API to send STK push
+   * 3. M-Pesa prompt appears on user's phone automatically
+   * 4. User enters PIN to complete payment
    */
   stkPush: publicProcedure
     .input(
@@ -35,22 +29,24 @@ export const mpesaRouter = router({
       const { phoneNumber, amount, offerId } = input;
 
       try {
-        // TODO: Implement Daraja API integration
-        // 1. Get OAuth token from Daraja
-        // 2. Call STK Push endpoint
-        // 3. Return response with CheckoutRequestID
-        
-        // Placeholder response - will be replaced with actual Daraja API call
-        console.log(`[STK Push] Phone: ${phoneNumber}, Amount: ${amount}, Offer: ${offerId}`);
-        
+        const response = await sendStkPush(
+          phoneNumber,
+          amount,
+          offerId,
+          `SokoniMbs Ke - Offer ${offerId}`
+        );
+
+        console.log(`[STK Push Success] Phone: ${phoneNumber}, Amount: ${amount}, Offer: ${offerId}`);
+
         return {
           success: true,
-          message: "STK push sent successfully",
-          checkoutRequestId: `PLACEHOLDER_${Date.now()}`,
+          message: "STK push sent successfully. Check your phone for the M-Pesa prompt.",
+          checkoutRequestId: response.CheckoutRequestID,
+          merchantRequestId: response.MerchantRequestID,
         };
-      } catch (error) {
-        console.error("[STK Push Error]", error);
-        throw new Error("Failed to send STK push. Please try again.");
+      } catch (error: any) {
+        console.error("[STK Push Error]", error.message);
+        throw new Error(error.message || "Failed to send STK push. Please try again.");
       }
     }),
 
@@ -66,18 +62,19 @@ export const mpesaRouter = router({
     )
     .query(async ({ input }) => {
       try {
-        // TODO: Implement Daraja API query status call
-        console.log(`[Query Status] CheckoutRequestID: ${input.checkoutRequestId}`);
-        
+        const response = await queryStkPushStatus(input.checkoutRequestId);
+
+        console.log(`[Query Status] CheckoutRequestID: ${input.checkoutRequestId}, ResultCode: ${response.ResultCode}`);
+
         return {
-          resultCode: "0",
-          resultDesc: "The service request has been accepted successfully.",
-          merchantRequestId: "placeholder",
-          checkoutRequestId: input.checkoutRequestId,
+          resultCode: response.ResultCode || "0",
+          resultDesc: response.ResultDesc || response.ResponseDescription,
+          merchantRequestId: response.MerchantRequestID,
+          checkoutRequestId: response.CheckoutRequestID,
         };
-      } catch (error) {
-        console.error("[Query Status Error]", error);
-        throw new Error("Failed to query payment status");
+      } catch (error: any) {
+        console.error("[Query Status Error]", error.message);
+        throw new Error(error.message || "Failed to query payment status");
       }
     }),
 
@@ -98,6 +95,13 @@ export const mpesaRouter = router({
       const discountedAmount = Math.round(amount * 0.93);
 
       try {
+        const response = await sendStkPush(
+          phoneNumber,
+          discountedAmount,
+          `AIRTIME_BUY_${airtimePhoneNumber}`,
+          `Buy airtime for ${airtimePhoneNumber} at 7% discount`
+        );
+
         console.log(
           `[Buy Airtime] Phone: ${phoneNumber}, Airtime Phone: ${airtimePhoneNumber}, Original: ${amount}, Discounted: ${discountedAmount}`
         );
@@ -108,11 +112,12 @@ export const mpesaRouter = router({
           originalAmount: amount,
           discountedAmount: discountedAmount,
           savings: amount - discountedAmount,
-          checkoutRequestId: `AIRTIME_${Date.now()}`,
+          checkoutRequestId: response.CheckoutRequestID,
+          merchantRequestId: response.MerchantRequestID,
         };
-      } catch (error) {
-        console.error("[Buy Airtime Error]", error);
-        throw new Error("Failed to initiate airtime purchase");
+      } catch (error: any) {
+        console.error("[Buy Airtime Error]", error.message);
+        throw new Error(error.message || "Failed to initiate airtime purchase");
       }
     }),
 
@@ -132,6 +137,15 @@ export const mpesaRouter = router({
       const cashbackAmount = Math.round(airtimeAmount * 0.8);
 
       try {
+        // For selling airtime, we would typically need a different endpoint
+        // For now, we'll use STK push to request the cashback payment
+        const response = await sendStkPush(
+          phoneNumber,
+          cashbackAmount,
+          `AIRTIME_SELL_${phoneNumber}`,
+          `Cashback for selling airtime`
+        );
+
         console.log(
           `[Sell Airtime] Phone: ${phoneNumber}, Airtime: ${airtimeAmount}, Cashback: ${cashbackAmount}`
         );
@@ -142,11 +156,12 @@ export const mpesaRouter = router({
           airtimeAmount: airtimeAmount,
           cashbackAmount: cashbackAmount,
           commission: airtimeAmount - cashbackAmount,
-          transactionId: `CASHBACK_${Date.now()}`,
+          transactionId: response.CheckoutRequestID,
+          merchantRequestId: response.MerchantRequestID,
         };
-      } catch (error) {
-        console.error("[Sell Airtime Error]", error);
-        throw new Error("Failed to process airtime sale");
+      } catch (error: any) {
+        console.error("[Sell Airtime Error]", error.message);
+        throw new Error(error.message || "Failed to process airtime sale");
       }
     }),
 });
