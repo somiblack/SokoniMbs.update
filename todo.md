@@ -1,0 +1,37 @@
+# SokoniMbs Ke - Project TODO
+
+## Completed Features
+- [x] Basic webpage layout with warm organic design
+- [x] Safaricom green color theme integration
+- [x] All offer categories (Hot, Monthly, Renewable, Minutes, SMS)
+- [x] Responsive card layouts for offers
+- [x] Buy and Buy for Another Number buttons
+- [x] Purchase dialogs with phone number input
+- [x] How to Purchase guide section
+- [x] Manual M-Pesa instructions
+- [x] Contact information section
+- [x] Server and database capabilities added
+- [x] M-Pesa router structure created
+- [x] Frontend STK push mutation integrated
+
+## In Progress / Pending
+- [ ] Add Daraja API credentials (Consumer Key, Consumer Secret, Shortcode, Passkey)
+- [ ] Implement actual Daraja OAuth token generation
+- [ ] Implement STK push API call to Daraja
+- [ ] Implement payment status query functionality
+- [ ] Add transaction logging to database
+- [ ] Add payment callback webhook handling
+- [ ] Test STK push flow end-to-end
+- [ ] Add unit tests for M-Pesa procedures
+- [ ] Add error handling and retry logic
+- [ ] Add transaction history/receipts page
+- [ ] Add admin dashboard for transaction monitoring
+
+## Future Enhancements
+- [ ] SMS notifications for successful purchases
+- [ ] Email receipts
+- [ ] User account system with purchase history
+- [ ] Promotional campaigns and discounts
+- [ ] API for third-party integrations
+- [ ] Mobile app version
+- [ ] Analytics dashboard

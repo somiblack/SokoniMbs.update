@@ -4,9 +4,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Zap, Phone, MessageSquare, Smartphone, Clock, AlertCircle } from "lucide-react";
+import { Zap, Phone, MessageSquare, Smartphone, Clock, AlertCircle, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
 
 /**
  * Design Philosophy: Warm Organic Community-Focused Design
@@ -70,6 +71,19 @@ export default function Home() {
   const [isAnotherNumber, setIsAnotherNumber] = useState(false);
   const [anotherNumber, setAnotherNumber] = useState("");
 
+  // STK Push mutation (will be implemented once Daraja credentials are provided)
+  const stkPushMutation = trpc.mpesa.stkPush.useMutation({
+    onSuccess: (data: any) => {
+      toast.success("STK push sent! Check your phone for the M-Pesa prompt.");
+      setSelectedOffer(null);
+      setPhoneNumber("");
+      setAnotherNumber("");
+    },
+    onError: (error: any) => {
+      toast.error(`Error: ${error.message || "Failed to send STK push"}`);
+    },
+  });
+
   const handleBuy = (offer: Offer, forAnother: boolean = false) => {
     setSelectedOffer(offer);
     setIsAnotherNumber(forAnother);
@@ -84,10 +98,12 @@ export default function Home() {
       return;
     }
     if (selectedOffer) {
-      toast.success(
-        `Purchase initiated for ${selectedOffer.amount} KSH. Please complete payment via M-Pesa to till 4288958.`
-      );
-      setSelectedOffer(null);
+      // Trigger STK push via Daraja API
+      stkPushMutation.mutate({
+        phoneNumber: finalNumber,
+        amount: selectedOffer.amount,
+        offerId: selectedOffer.id,
+      });
     }
   };
 
@@ -163,9 +179,17 @@ export default function Home() {
                 </div>
                 <Button
                   onClick={handlePurchase}
+                  disabled={stkPushMutation.isPending}
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
                 >
-                  Proceed to M-Pesa
+                  {stkPushMutation.isPending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    "Proceed to M-Pesa"
+                  )}
                 </Button>
               </div>
             </DialogContent>
@@ -199,9 +223,17 @@ export default function Home() {
                 </div>
                 <Button
                   onClick={handlePurchase}
+                  disabled={stkPushMutation.isPending}
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
                 >
-                  Proceed to M-Pesa
+                  {stkPushMutation.isPending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    "Proceed to M-Pesa"
+                  )}
                 </Button>
               </div>
             </DialogContent>
