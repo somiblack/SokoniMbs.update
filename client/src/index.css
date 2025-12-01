@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Crimson+Text:wght@400;600&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -43,39 +44,50 @@
 }
 
 :root {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --radius: 0.65rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.235 0.015 65);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.235 0.015 65);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.235 0.015 65);
-  --secondary: oklch(0.98 0.001 286.375);
-  --secondary-foreground: oklch(0.4 0.015 65);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.141 0.005 285.823);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.623 0.214 259.815);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.235 0.015 65);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.623 0.214 259.815);
+  /* Warm Organic Design - Safaricom Green Theme */
+  /* Primary: Safaricom Green for trust and action */
+  --primary: #00B050;
+  --primary-foreground: #FFFAF5;
+  --sidebar-primary: #00A045;
+  --sidebar-primary-foreground: #FFFAF5;
+  
+  /* Warm accent colors */
+  --chart-1: #C1440E;
+  --chart-2: #D97706;
+  --chart-3: #A8B8A8;
+  --chart-4: #8B6F47;
+  --chart-5: #D4A574;
+  
+  --radius: 1.2rem;
+  
+  /* Warm cream background */
+  --background: #FFFAF5;
+  --foreground: #3D2817;
+  --card: #FFF8F0;
+  --card-foreground: #3D2817;
+  --popover: #FFF8F0;
+  --popover-foreground: #3D2817;
+  
+  /* Warm secondary colors */
+  --secondary: #D4A574;
+  --secondary-foreground: #3D2817;
+  --muted: #E8DCC8;
+  --muted-foreground: #6B5D4F;
+  --accent: #A8B8A8;
+  --accent-foreground: #3D2817;
+  --destructive: #C1440E;
+  --destructive-foreground: #FFFAF5;
+  --border: #E8DCC8;
+  --input: #FFF8F0;
+  --ring: #00B050;
+  
+  /* Sidebar warm theme */
+  --sidebar: #FFF8F0;
+  --sidebar-foreground: #3D2817;
+  --sidebar-accent: #D4A574;
+  --sidebar-accent-foreground: #3D2817;
+  --sidebar-border: #E8DCC8;
+  --sidebar-ring: #00B050;
 }
 
 .dark {
@@ -119,6 +131,11 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'Sora', sans-serif;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold text-foreground;
+    font-family: 'Sora', sans-serif;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -153,6 +170,23 @@
     margin-right: auto;
     padding-left: 1rem; /* 16px - mobile padding */
     padding-right: 1rem;
+  }
+  
+  /* Organic curved divider */
+  .organic-divider {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .organic-divider::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: inherit;
+    clip-path: polygon(0 30%, 2% 29%, 4% 28%, 6% 27%, 8% 26%, 10% 25%, 12% 24%, 14% 23%, 16% 22%, 18% 21%, 20% 20%, 22% 21%, 24% 22%, 26% 23%, 28% 24%, 30% 25%, 32% 26%, 34% 27%, 36% 28%, 38% 29%, 40% 30%, 42% 31%, 44% 32%, 46% 33%, 48% 34%, 50% 35%, 52% 34%, 54% 33%, 56% 32%, 58% 31%, 60% 30%, 62% 29%, 64% 28%, 66% 27%, 68% 26%, 70% 25%, 72% 24%, 74% 23%, 76% 22%, 78% 21%, 80% 20%, 82% 21%, 84% 22%, 86% 23%, 88% 24%, 90% 25%, 92% 26%, 94% 27%, 96% 28%, 98% 29%, 100% 30%, 100% 100%, 0 100%);
   }
 
   .flex {
